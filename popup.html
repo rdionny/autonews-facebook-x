@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automação de Notícias</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📰 Automação de Notícias</h1>
+            <p class="subtitle">Pesquise, crie e publique automaticamente</p>
+            <span class="version-badge" id="extensionVersion">v...</span>
+        </header>
+
+        <!-- Status bar -->
+        <div class="status-bar" id="statusBar">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Pronto</span>
+        </div>
+
+        <!-- Configuration section -->
+        <section class="config-section">
+            <h2>🔧 Configurações</h2>
+            
+            <div class="form-group">
+                <label for="topicMode">Como escolher a notícia</label>
+                <select id="topicMode">
+                    <option value="manual">Digitar um tema</option>
+                    <option value="trending">Buscar notícia em alta automaticamente</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="manualTopicGroup">
+                <label for="tema">Tema da Notícia</label>
+                <input type="text" id="tema" placeholder="Ex: Inteligência Artificial, Clima, Tecnologia..." />
+            </div>
+
+            <div class="automatic-topic-info" id="automaticTopicInfo" hidden>
+                🔥 O plugin escolherá uma manchete em alta no Google Notícias e evitará temas usados recentemente.
+            </div>
+
+            <!-- Provider Selection -->
+            <div class="form-group">
+                <label>Provedor de IA</label>
+                <div class="provider-tabs">
+                    <button id="tabOllama" class="provider-tab active" data-provider="ollama">
+                        🦙 Ollama (Local)
+                    </button>
+                    <button id="tabOpenCodeGo" class="provider-tab" data-provider="opencodego">
+                        ☁️ OpenCodeGo (Nuvem)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ollama Settings -->
+            <div id="ollamaSettings" class="provider-settings active">
+                <div class="form-group">
+                    <label for="ollamaUrl">URL do Servidor Ollama</label>
+                    <div class="input-with-btn">
+                        <input type="url" id="ollamaUrl" value="http://localhost:11434" placeholder="http://localhost:11434" />
+                        <button id="btnSalvarProvedor" class="btn btn-save">Salvar</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="ollamaModel">Modelo Ollama</label>
+                    <select id="ollamaModel">
+                        <option value="">Selecione um modelo...</option>
+                    </select>
+                    <button id="btnRecarregarModelos" class="btn btn-small btn-refresh" title="Recarregar modelos do provedor">
+                        ↻ Recarregar
+                    </button>
+                    <span id="modelCount" class="model-count"></span>
+                </div>
+            </div>
+
+            <!-- OpenCodeGo Settings -->
+            <div id="opencodegoSettings" class="provider-settings">
+                <div class="form-group">
+                    <label for="ocgApiKey">API Key do OpenCodeGo</label>
+                    <div class="input-with-btn">
+                        <input type="password" id="ocgApiKey" placeholder="sk-..." />
+                        <button id="btnToggleApiKey" class="btn btn-save" style="background:#666;">👁</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="ocgApiUrl">URL Base da API</label>
+                    <input type="url" id="ocgApiUrl" value="https://opencode.ai/zen/go/v1" placeholder="https://opencode.ai/zen/go/v1" />
+                </div>
+                <div class="form-group">
+                    <label for="ocgModel">Modelo OpenCodeGo</label>
+                    <select id="ocgModel">
+                        <option value="">Selecione um modelo...</option>
+                    </select>
+                    <span id="ocgModelCredit" class="model-count"></span>
+                </div>
+                <div class="form-group">
+                    <button id="btnTestarOpenCodeGo" class="btn btn-small" style="width:100%;">
+                        🔍 Testar Conexão OpenCodeGo
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="waitTime">Tempo de Espera ChatGPT (segundos)</label>
+                <input type="number" id="waitTime" value="240" min="30" max="600" />
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="autoPublish" checked />
+                    <span>Publicar automaticamente (sem confirmação)</span>
+                </label>
+            </div>
+
+            <div class="form-group social-targets-group">
+                <label>Redes sociais de destino</label>
+                <div class="social-targets">
+                    <label class="social-target-option facebook-target">
+                        <input type="checkbox" id="targetFacebook" checked />
+                        <span>📘 Facebook</span>
+                    </label>
+                    <label class="social-target-option x-target">
+                        <input type="checkbox" id="targetX" checked />
+                        <span>𝕏 X/Twitter</span>
+                    </label>
+                </div>
+                <span class="field-help">Escolha uma rede ou mantenha as duas selecionadas.</span>
+            </div>
+        </section>
+
+        <section class="config-section schedule-section">
+            <h2>⏰ Agendamento automático</h2>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="scheduleEnabled" />
+                    <span>Ativar execução automática</span>
+                </label>
+            </div>
+
+            <div id="scheduleSettings" hidden>
+                <div class="form-group">
+                    <label for="scheduleMode">Tipo de agendamento</label>
+                    <select id="scheduleMode">
+                        <option value="interval">Executar a cada determinado tempo</option>
+                        <option value="fixed">Executar em horários específicos</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="intervalScheduleGroup">
+                    <label for="scheduleInterval">Intervalo</label>
+                    <select id="scheduleInterval">
+                        <option value="1">A cada 1 hora</option>
+                        <option value="2">A cada 2 horas</option>
+                        <option value="3">A cada 3 horas</option>
+                        <option value="5">A cada 5 horas</option>
+                        <option value="6">A cada 6 horas</option>
+                        <option value="12">A cada 12 horas</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="fixedScheduleGroup" hidden>
+                    <label for="scheduleTimeInput">Horários diários</label>
+                    <div class="input-with-btn schedule-time-input">
+                        <input type="time" id="scheduleTimeInput" value="07:00" />
+                        <button type="button" id="btnAddScheduleTime" class="btn btn-save">Adicionar</button>
+                    </div>
+                    <div class="schedule-times" id="scheduleTimes"></div>
+                </div>
+            </div>
+
+            <button type="button" id="btnSaveSchedule" class="btn btn-primary schedule-save">Salvar agendamento</button>
+            <div class="schedule-status" id="scheduleStatus">Agendamento desativado.</div>
+        </section>
+
+        <!-- Action buttons -->
+        <section class="actions">
+            <button id="btnIniciar" class="btn btn-primary">
+                <span class="btn-icon">▶</span> Iniciar Automação
+            </button>
+            <button id="btnParar" class="btn btn-danger" disabled>
+                <span class="btn-icon">⏹</span> Parar
+            </button>
+            <button id="btnLimparLogs" class="btn btn-secondary">
+                <span class="btn-icon">🗑</span> Limpar Logs
+            </button>
+        </section>
+
+        <!-- Progress bar -->
+        <section class="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <span class="progress-text" id="progressText">0%</span>
+            <span class="step-text" id="stepText">Aguardando início...</span>
+        </section>
+
+        <section class="results-section" id="publicationResults">
+            <h2>🔗 Publicações verificadas</h2>
+            <div class="publication-result">
+                <span>Facebook</span>
+                <a id="facebookResultLink" target="_blank" rel="noopener">Aguardando publicação</a>
+            </div>
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="liveStreaming" checked />
+                    <span>👁 Acompanhar automação ao vivo (focar cada aba)</span>
+                </label>
+            </div>
+            <div class="publication-result">
+                <span>X/Twitter</span>
+                <a id="xResultLink" target="_blank" rel="noopener">Aguardando publicação</a>
+            </div>
+            <div class="feedback-box">
+                <input type="text" id="feedbackNote" placeholder="Observação opcional sobre o resultado" />
+                <div class="feedback-actions">
+                    <button id="btnApprove" class="btn btn-small btn-approve">✅ Aprovar processo</button>
+                    <button id="btnReject" class="btn btn-small btn-reject">❌ Reprovar processo</button>
+                </div>
+                <span id="feedbackStatus"></span>
+            </div>
+        </section>
+
+        <!-- Logs -->
+        <section class="logs-section">
+            <h2>📋 Logs em Tempo Real</h2>
+            <div class="logs-container" id="logsContainer">
+                <div class="log-empty">Nenhum log ainda. Inicie a automação para ver as etapas.</div>
+            </div>
+        </section>
+
+        <!-- Quick actions footer -->
+        <footer class="quick-actions">
+            <button id="btnAbrirFacebook" class="btn btn-small">Abrir Facebook</button>
+            <button id="btnAbrirX" class="btn btn-small">Abrir X/Twitter</button>
+            <button id="btnAbrirChatGPT" class="btn btn-small">Abrir ChatGPT</button>
+            <button id="btnTestarOllama" class="btn btn-small">Testar Ollama</button>
+            <button id="btnExportarLog" class="btn btn-small">Baixar log real</button>
+        </footer>
+    </div>
+
+    <script src="popup.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "Automação de Notícias - Facebook e X/Twitter",
+  "version": "1.3.1",
+  "description": "Pesquise notícias, gere imagens com ChatGPT Web, crie descrições virais com Ollama e publique automaticamente no Facebook e X/Twitter.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "clipboardWrite",
+    "clipboardRead",
+    "scripting",
+    "notifications",
+    "alarms",
+    "sidePanel",
+    "downloads",
+    "debugger",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://www.google.com/*",
+    "https://chat.openai.com/*",
+    "https://chatgpt.com/*",
+    "https://www.facebook.com/*",
+    "https://twitter.com/*",
+    "https://x.com/*",
+    "http://localhost:11434/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "Automação de Notícias",
+    "default_icon": {
+      "16": "icons/icon16.svg",
+      "48": "icons/icon48.svg"
+    }
+  },
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "minimum_chrome_version": "116",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/*",
+        "https://chat.openai.com/*",
+        "https://chatgpt.com/*",
+        "https://www.facebook.com/*",
+        "https://twitter.com/*",
+        "https://x.com/*"
+      ],
+      "js": ["content_script.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.svg",
+    "48": "icons/icon48.svg"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*", "lib/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
